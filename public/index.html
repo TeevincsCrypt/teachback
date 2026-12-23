@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TEACHBACK</title>
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/home.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the instructions</a>
+<header class="top"><a href="/">TEACHBACK</a><span>For clinicians</span></header>
+<main id="main">
+  <div class="stack">
+    <h1>Did your patient understand their care instructions?</h1>
+    <p>Enter the instructions. Your Deaf patient signs them back in ASL, in their own words. TEACHBACK compares the two and flags what is missing or different, so you can clear it up before they leave.</p>
+    <p class="hint">TEACHBACK is not an interpreter. Flags are a prompt for a clinician to review, not a medical judgment and not medical advice. This is a prototype: do not enter real patient information.</p>
+  </div>
+  <section class="samples stack" aria-labelledby="s-title">
+    <h2 id="s-title">Start with a sample</h2>
+    <div class="row" id="samples"></div>
+    <p id="loaded" role="status" class="hint"></p>
+  </section>
+  <form id="form" novalidate>
+    <fieldset><legend><h2>Medicines</h2></legend><div id="meds" class="stack"></div>
+      <div><button type="button" id="add-med">Add a medicine</button></div></fieldset>
+    <fieldset><legend><h2>Warning signs</h2></legend><p class="hint">One sign per line, such as “Fever over 101 °F”.</p><div id="signs" class="stack"></div>
+      <div><button type="button" id="add-sign">Add a warning sign</button></div></fieldset>
+    <fieldset><legend><h2>Follow-up</h2></legend>
+      <label style="max-width:320px">Follow-up date<input type="date" id="follow"></label></fieldset>
+    <label style="max-width:480px">Visit label <span class="hint">(optional, for your own reference; no patient names)</span><input id="label" maxlength="60" autocomplete="off"></label>
+    <p id="error" class="error" role="alert"></p>
+    <div><button class="main" id="go">Continue to patient sign-back</button></div>
+  </form>
+</main>
+<footer id="foot"></footer>
+</body>
+</html>

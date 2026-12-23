@@ -1,0 +1,19 @@
+{
+  "name": "teachback",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Checks whether a Deaf patient understood their care instructions, by having them sign the instructions back in ASL.",
+  "type": "module",
+  "engines": {
+    "node": ">=20.12"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@fontsource/atkinson-hyperlegible": "^5.3.1",
+    "express": "^5.3.0"
+  }
+}
