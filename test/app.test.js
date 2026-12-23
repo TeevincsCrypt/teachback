@@ -77,6 +77,15 @@ test('a failed translation can be retried', async (t) => {
   assert.equal((await s.settled()).translation.status, 'completed');
 });
 
+test('a video with no signing asks for another try, with no flags', async (t) => {
+  const s = await start(t, fake({ check: async () => ({ status: 'completed', translation: { text: ' ', confidence: null, segments: [] } }) }));
+  await upload(s);
+  const v = await s.settled();
+  assert.equal(v.translation.status, 'failed');
+  assert.match(v.translation.error, /did not pick up any signing/);
+  assert.equal(v.result, null);
+});
+
 test('uploads are checked and leave no files behind', async (t) => {
   const s = await start(t, fake());
   assert.equal((await upload(s, 'x', 'text/html')).status, 415);

@@ -73,6 +73,10 @@ export function createApp({ store, translator, clips = loadClips(), translations
       for (;;) {
         const job = await translator.check(visit.translation.jobId);
         if (!current()) return;
+        // Nothing picked up is not the same as a patient who left everything out.
+        if (job.status === 'completed' && !job.translation.text.trim()) {
+          throw Object.assign(new Error('empty translation'), { userMessage: 'Sign-Speak did not pick up any signing in this video. Ask the patient to sign again, with hands and face in view and good light.' });
+        }
         if (job.status === 'completed') return finish(visit, { jobId: visit.translation.jobId, model: translator.model, ...job.translation }, 'api');
         if (job.status !== visit.translation.status) { visit.translation.status = job.status; store.save(); }
         if (Date.now() > deadline) throw Object.assign(new Error('timeout'), { userMessage: 'The translation is taking too long. Try again.' });

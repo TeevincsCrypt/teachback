@@ -39,6 +39,7 @@ All calls are made by the server, in `src/signspeak.js`. The API key never reach
 - **Timestamps:** `segments` have `start` and `end` in seconds. Each flag with evidence links to the start of its segment in the video.
 - **Confidence:** the API gives one score for the whole video and none per segment. It is shown beside the translation. Below 0.6, a cut-off we chose ourselves, the clinician is warned that any result may be wrong.
 - **No hint:** the API accepts a `hint`. We leave it out on purpose, because hinting the expected instructions could hide a real misunderstanding.
+- **Nothing picked up:** an empty translation asks the patient to sign again, and does not flag every item as missing.
 - Sign-Speak's docs say it keeps results for 30 days.
 
 ## How the comparison works
@@ -72,7 +73,7 @@ Use a host that runs one long-lived server, such as Railway, Render or Fly. A `D
 
 ## Mocked or unfinished
 
-- **Not yet run against the live API.** The integration follows Sign-Speak's published docs and is tested against a local stand-in. No real response has been recorded yet.
+- **Not yet run on real signing.** On Dec 23, 2026 the hosted app sent a 2-second browser recording (MP4) of a test pattern to the live API. It completed in about 11 seconds with `model` `iris.5.glance`, an empty `text`, `confidence` null and no `segments`, as expected with nobody signing. Filled-in text, timestamps and confidence have only been tested against a local stand-in built from the docs.
 - **Mocked examples:** "Try a mocked example" uses translations typed by us and skips Sign-Speak. The screen and the record are labelled as mocked. The comparison is real.
 - **Demo clips:** none are included yet. See `demo-clips/README.md`.
 - There are no accounts. Anyone with a visit's link can open it. The patient link doesn't show flags.
