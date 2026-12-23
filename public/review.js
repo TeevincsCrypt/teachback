@@ -86,7 +86,7 @@ function videoPanel() {
       : h('video', { id: 'video', src: `${base}/video?${visit.attempt}`, controls: true, muted: true, playsInline: true, preload: 'metadata', 'aria-label': 'The patient’s signed video. It has no sound. The English translation is below.' }),
     h('h2', {}, mock ? 'Example translation (mocked)' : 'English translation'),
     highlighted(),
-    !mock && h('p', { class: 'hint' }, `Translated by Sign-Speak (${t.model}).`, typeof t.confidence === 'number' && ` Overall confidence ${Math.round(t.confidence * 100)}%.`));
+    !mock && h('p', { class: 'hint' }, `Translated by Sign-Speak (${t.model}).`, typeof t.confidence === 'number' && ` Confidence score for the whole video: ${t.confidence.toFixed(2)} out of 1.`));
 }
 
 /* ----- items ----- */
@@ -113,8 +113,6 @@ const watch = (item) => typeof item.time === 'number' && visit.translation.sourc
     v.scrollIntoView({ block: 'nearest' });
   }, { 'aria-label': `Watch the signing at ${clock(item.time)} for ${item.group}: ${item.label}` });
 
-const doubt = (item) => item.weak && h('p', { class: 'weak' }, `Weak translation here (${Math.round(item.confidence * 100)}% confidence). This result may be wrong. Watch the video or ask again.`);
-
 const flagCard = (item) => h('li', {
   class: `item ${item.status} ${visit.clarified[item.id] ? 'done' : ''}`, onmouseenter: () => point(item.id, true), onmouseleave: () => point(item.id, false), onfocusin: () => point(item.id, true), onfocusout: () => point(item.id, false),
 },
@@ -122,12 +120,12 @@ h('div', { class: 'head' }, h('h3', {}, item.type === 'warning' || item.type ===
 h('dl', { class: 'pair' },
   h('div', {}, h('dt', {}, 'Instruction'), h('dd', {}, item.expected)),
   h('div', {}, h('dt', {}, 'Signed back'), h('dd', {}, item.heard ?? (item.status === 'missing' ? 'Not found' : '')))),
-h('p', {}, item.reason), item.note && h('p', {}, item.note), doubt(item),
+h('p', {}, item.reason), item.note && h('p', {}, item.note),
 h('div', { class: 'row' }, watch(item)), clarify(item));
 
 const matchedRow = (item) => h('li', {},
   h('div', { class: 'row' }, tag('matched'), h('strong', {}, item.type === 'warning' ? item.expected : `${item.label}: ${item.expected}`), item.heard && h('span', {}, `signed “${item.heard}”`), watch(item)),
-  item.note && h('p', {}, `Check: ${item.note}`), doubt(item));
+  item.note && h('p', {}, `Check: ${item.note}`));
 
 /* ----- record ----- */
 
@@ -144,6 +142,7 @@ function record() {
       h('thead', {}, h('tr', {}, ['Instruction', 'Result', 'Outcome'].map((t) => h('th', { scope: 'col' }, t)))),
       h('tbody', {}, items.map((i) => h('tr', {}, h('td', {}, h('strong', {}, i.type === 'warning' || i.type === 'followup' ? i.label : `${i.group}: ${i.label.toLowerCase()}`), h('br'), i.expected),
         h('td', {}, tag(i.status), i.heard && i.status !== 'matched' && h('div', {}, `Signed “${i.heard}”`)), h('td', {}, outcome(i))))))),
+    visit.translation.weak && h('p', { class: 'weak' }, `Weak translation: Sign-Speak scored it ${visit.translation.confidence.toFixed(2)} out of 1.`),
     h('p', {}, h('strong', {}, 'Translation: '), visit.translation.text || '(empty)'),
     h('p', { class: 'hint' }, 'Flags are a prompt for a clinician to review, not a medical judgment and not medical advice.'),
     h('div', { class: 'row noprint' }, button('Print or save as PDF', () => print(), { class: 'main' }), h('a', { class: 'button', href: '/' }, 'Start a new visit'), deleter()));
@@ -169,6 +168,7 @@ function results() {
     h('div', { class: 'review' }, videoPanel(), h('div', { class: 'stack' },
       h('h2', {}, flags.length ? `${plural(flags.length, 'item')} to go over` : 'Nothing was flagged'),
       h('p', { class: 'hint' }, 'A prompt for you to review, not a medical judgment and not medical advice.'),
+      visit.translation.weak && h('p', { class: 'bad weak' }, `Weak translation: Sign-Speak scored it ${visit.translation.confidence.toFixed(2)} out of 1. Any result below may be wrong, including matches. Watch the video or ask the patient again.`),
       extras.map((x) => h('p', { class: 'notice' }, x)),
       h('ul', { class: 'items' }, flags.map(flagCard)),
       ok.length > 0 && [h('h2', {}, `${plural(ok.length, 'item')} matched`), h('ul', { class: 'compact' }, ok.map(matchedRow))],
@@ -189,7 +189,7 @@ function draw() {
     PROGRESS[status] && h('div', { class: 'row notice' }, h('span', { class: 'spinner', 'aria-hidden': 'true' }), h('strong', {}, PROGRESS[status])),
     status === 'failed' && h('section', { class: 'bad stack' }, h('h2', {}, 'The video was not translated'), h('p', {}, t.error), h('p', {}, 'The video is saved. You can still watch it below.'),
       h('div', { class: 'row' }, button('Try the translation again', () => act(`${base}/retry`, { method: 'POST' }), { class: 'main' }))),
-    status && status !== 'completed' && visit.video && h('video', { style: 'max-width:640px', src: `${base}/video?${visit.attempt}`, controls: true, muted: true, playsInline: true, 'aria-label': 'The patient’s signed video. It has no sound.' }),
+    status && status !== 'completed' && visit.video && h('video', { class: 'w-l', src: `${base}/video?${visit.attempt}`, controls: true, muted: true, playsInline: true, 'aria-label': 'The patient’s signed video. It has no sound.' }),
     ...(status === 'completed' ? results() : []),
     (!status || status === 'failed') && handOver(),
     !status && h('section', { class: 'stack' }, h('h2', {}, `${plural(visit.planned.length, 'item')} will be checked`),

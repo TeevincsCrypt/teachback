@@ -13,7 +13,7 @@ function addMedicine(m = {}) {
     field('timing', 'When to take it', '', '2 times a day'),
     field('duration', 'How long', '(optional)', '7 days'),
     h('div', { class: 'row' },
-      h('label', { style: 'flex:1 1 260px' }, 'Also called ', h('span', { class: 'hint' }, '(optional: other names the patient may sign)'), h('input', { name: 'aka', value: m.aka ?? '', autocomplete: 'off' })),
+      h('label', { class: 'grow' }, 'Also called ', h('span', { class: 'hint' }, '(optional: other names the patient may sign)'), h('input', { name: 'aka', value: m.aka ?? '', autocomplete: 'off' })),
       h('button', { type: 'button', class: 'plain', 'aria-label': `Remove medicine ${id}`, onclick: () => { box.remove(); $('add-med').focus(); } }, 'Remove')));
   $('meds').append(box);
   return box;

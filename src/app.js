@@ -5,7 +5,7 @@ import { Transform } from 'node:stream';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compare, itemsFor, longDate } from './compare.js';
-import { annotate } from './segments.js';
+import { addTimes, isWeak } from './segments.js';
 import { cleanInstructions, isoDate } from './instructions.js';
 import { samplesFor } from './samples.js';
 import { newId } from './store.js';
@@ -51,8 +51,8 @@ export function createApp({ store, translator, clips = loadClips(), translations
 
   const finish = (visit, translation, source) => {
     const { items, extras } = compare(visit.instructions, translation.text, visit.visitDate);
-    visit.translation = { ...translation, status: 'completed', source, completedAt: now() };
-    visit.result = { items: annotate(items, translation), extras };
+    visit.translation = { ...translation, weak: isWeak(translation), status: 'completed', source, completedAt: now() };
+    visit.result = { items: addTimes(items, translation), extras };
     store.save();
   };
 
@@ -60,11 +60,13 @@ export function createApp({ store, translator, clips = loadClips(), translations
   async function runTranslation(visit) {
     const run = visit.translation.run;
     const current = () => store.get(visit.id) === visit && visit.translation.run === run;
+    let { fileId } = visit.translation;
     try {
       if (!visit.translation.jobId) {
-        const job = await translator.submit({ path: videoFile(visit), type: visit.video.type, requestId: run });
+        const job = await translator.submit({ path: videoFile(visit), type: visit.video.type });
+        fileId = job.fileId;
         if (!current()) return;
-        Object.assign(visit.translation, { jobId: job.jobId, status: 'queued' });
+        Object.assign(visit.translation, { jobId: job.jobId, fileId, status: 'queued' });
         store.save();
       }
       const deadline = Date.now() + timeoutMs;
@@ -82,6 +84,8 @@ export function createApp({ store, translator, clips = loadClips(), translations
       console.error(`translation failed: ${err.message}`);
       visit.translation = { ...visit.translation, status: 'failed', error: err.userMessage ?? 'The translation did not finish. Try again.' };
       store.save();
+    } finally {
+      if (fileId) translator.forget(fileId);
     }
   }
 
@@ -119,7 +123,7 @@ export function createApp({ store, translator, clips = loadClips(), translations
   };
   const publicTranslation = (t) => {
     if (!t) return null;
-    const { run, ...rest } = t;
+    const { run, fileId, ...rest } = t;
     return rest;
   };
   const clinicianView = (v) => ({

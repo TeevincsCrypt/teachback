@@ -1,6 +1,7 @@
-// Links a flag to the moment in the video, and to the confidence of that part
-// of the translation, using only what the API returned.
-export const LOW_CONFIDENCE = 0.6;
+// Links a flag to the moment in the video, using the timed segments from the API.
+// The API gives one confidence score for the whole video, not one per segment,
+// and says it is for spotting weak results, not a probability of being right.
+export const LOW_CONFIDENCE = 0.6; // our own cut-off; tune it on real clips
 
 /** Finds where each timed segment sits in the full translation text. */
 export function placeSegments(text, segments = []) {
@@ -12,17 +13,12 @@ export function placeSegments(text, segments = []) {
   });
 }
 
-export function annotate(items, translation) {
-  const placed = placeSegments(translation.text, translation.segments ?? []);
-  return items.map((item) => {
-    const hits = placed.filter((s) => s.at && item.evidence.some((e) => e.start < s.at[1] && e.end > s.at[0]));
-    const scores = hits.map((s) => s.confidence).filter((c) => typeof c === 'number');
-    const confidence = scores.length ? Math.min(...scores) : translation.confidence ?? null;
-    return {
-      ...item,
-      time: hits.find((s) => typeof s.start === 'number')?.start ?? null,
-      confidence,
-      weak: confidence !== null && confidence < LOW_CONFIDENCE,
-    };
-  });
+export function addTimes(items, translation) {
+  const placed = placeSegments(translation.text, translation.segments);
+  return items.map((item) => ({
+    ...item,
+    time: placed.find((s) => s.at && item.evidence.some((e) => e.start < s.at[1] && e.end > s.at[0]))?.start ?? null,
+  }));
 }
+
+export const isWeak = ({ confidence }) => typeof confidence === 'number' && confidence < LOW_CONFIDENCE;

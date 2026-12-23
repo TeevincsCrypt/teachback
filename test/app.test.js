@@ -12,12 +12,15 @@ const instructions = { medicines: [{ name: 'Amoxicillin', dose: '1 tablet', timi
 /** A stand-in translator, used by tests only. */
 const fake = (over = {}) => ({
   configured: true, model: 'fake', maxBytes: 1000, maxSeconds: 60, accept: ['video/webm', 'video/mp4'],
-  submit: async () => ({ jobId: 'job1' }),
-  check: async () => ({ status: 'completed', translation: { text: TEXT, confidence: null, segments: [{ text: TEXT, start: 1.5, end: 6, confidence: 0.4 }] } }),
+  submit: async () => ({ jobId: 'job1', fileId: 'file1' }),
+  forget: async () => {},
+  check: async () => ({ status: 'completed', translation: { text: TEXT, confidence: 0.4, segments: [{ text: TEXT, start: 1.5, end: 6 }] } }),
   ...over,
 });
 
 async function start(t, translator, options = {}) {
+  const forgotten = [];
+  translator.forget = async (id) => { forgotten.push(id); };
   const dir = mkdtempSync(path.join(tmpdir(), 'teachback-'));
   const store = new Store(dir);
   const server = createApp({ store, translator, clips: [], pollMs: 5, ...options }).listen(0);
@@ -35,7 +38,7 @@ async function start(t, translator, options = {}) {
       await new Promise((r) => { setTimeout(r, 5); });
     }
   };
-  return { call, visit, settled, store, dir };
+  return { call, visit, settled, store, dir, forgotten };
 }
 const upload = (s, body = 'video', type = 'video/webm') => s.call(`/api/patient/${s.visit.patientToken}/video`, 'POST', body, type);
 
@@ -46,7 +49,8 @@ test('sign, flag, clarify, record', async (t) => {
   const dose = done.result.items.find((i) => i.type === 'dose');
   assert.equal(dose.status, 'different');
   assert.equal(dose.time, 1.5);
-  assert.equal(dose.weak, true);
+  assert.equal(done.translation.weak, true);
+  assert.deepEqual(s.forgotten, ['file1']);
   const marked = await s.call(`/api/visits/${s.visit.id}/items/m0-dose`, 'POST', { clarified: true, note: 'One tablet' });
   assert.equal(marked.body.clarified['m0-dose'].note, 'One tablet');
   const end = await s.call(`/api/visits/${s.visit.id}/finish`, 'POST');

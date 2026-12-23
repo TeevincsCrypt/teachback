@@ -10,7 +10,7 @@ let stream = null;
 function show(...children) {
   main.replaceChildren(...children.flat().filter(Boolean));
   const title = main.querySelector('h1');
-  if (title) { title.tabIndex = -1; title.style.outline = 'none'; title.focus(); }
+  if (title) { title.tabIndex = -1; title.focus(); }
   scrollTo(0, 0);
 }
 const button = (label, onclick, cls = '') => h('button', { type: 'button', class: cls, onclick }, label);
@@ -90,7 +90,7 @@ async function signScreen(problem) {
     return;
   }
   try {
-    const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } }, audio: false });
+    const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } }, audio: false });
     if (!camera.isConnected) { s.getTracks().forEach((t) => t.stop()); return; }
     stream = s;
     video.srcObject = s;

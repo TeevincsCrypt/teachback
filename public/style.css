@@ -122,3 +122,6 @@ progress { width: 100%; height: 20px; accent-color: var(--blue); }
 @media (max-width: 480px) { .pair, .block dl { grid-template-columns: 1fr; } .block dl { gap: 0; } .block dd { margin-bottom: 10px; } }
 @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 4s; } }
 @media print { header.top, footer, .noprint { display: none !important; } main { padding: 0; } }
+.w-s { max-width: 320px; } .w-m { max-width: 480px; } .w-l { max-width: 640px; } .grow { flex: 1 1 260px; }
+.offscreen { position: absolute; left: -9999px; }
+h1[tabindex]:focus { outline: none; }
